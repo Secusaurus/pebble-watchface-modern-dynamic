@@ -12,17 +12,43 @@
     "sdkVersion": "3",
     "enableMultiJS": true,
     "targetPlatforms": [
-      "emery",
       "gabbro"
     ],
     "watchapp": {
       "watchface": true
     },
+    "capabilities": [
+      "health"
+    ],
     "messageKeys": [
-      "dummy"
+      "WEATHER_TEMP",
+      "WEATHER_CODE",
+      "WEATHER_CMD"
+    ],
+     "usesPermissions": [
+      {
+        "name": "Internet",
+        "parameters": { "domains": ["api.open-meteo.com"] },
+        "reason": "Collect weather data from Open-Meteo",
+        "required": true
+      },
+      {
+        "name": "Location",
+        "reason": "Get Weather for current location",
+        "required": true
+      }
     ],
     "resources": {
-      "media": []
+      "media": [
+        { "type": "raw", "name": "BACKGROUND", "file": "background.pdc" },
+        { "type": "raw", "name": "WEATHER_CLOUDY", "file": "weather/cloudy.pdc" },
+        { "type": "raw", "name": "WEATHER_PARTLY_CLOUDY", "file": "weather/partly-cloudy.pdc" },
+        { "type": "raw", "name": "WEATHER_RAINY", "file": "weather/rainy.pdc" },
+        { "type": "raw", "name": "WEATHER_SNOWY", "file": "weather/snowy.pdc" },
+        { "type": "raw", "name": "WEATHER_SUNNY", "file": "weather/sunny.pdc" },
+        { "type": "raw", "name": "WEATHER_THUNDERSTORM", "file": "weather/thunderstorm.pdc" },
+        { "type": "raw", "name": "WEATHER_WINDY", "file": "weather/windy.pdc" }
+      ]
     }
   }
 }

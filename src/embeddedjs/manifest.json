@@ -5,5 +5,20 @@
 	],
 	"modules": {
 		"*": "./main"
+	},
+	"resources": {
+		"*-alpha": [
+			{ "source": "./assets/carterone.ttf", "size": 62, "blocks": ["Basic Latin", "Latin-1 Supplement"] },
+			{ "source": "./assets/carterone.ttf", "size": 18, "blocks": ["Basic Latin", "Latin-1 Supplement"] },
+			{ "source": "./assets/carterone.ttf", "size": 12, "blocks": ["Basic Latin", "Latin-1 Supplement"] }
+		]
+	},
+	"ffi":
+	{
+		"sources": ["./ffi.c"],
+		"functions":
+		{
+			"speakerMuted": { "arguments": [], "returns": "uint8_t" }
+		}
 	}
 }

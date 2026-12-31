@@ -4,16 +4,15 @@ int main(void) {
   Window *w = window_create();
   window_stack_push(w, true);
 
+  moddable_createMachine(&(ModdableCreationRecord){
+    .recordSize = sizeof(ModdableCreationRecord),
 #ifdef PBL_DEBUG
-  // Built with `pebble build --debug`: enable the xsbug JavaScript debugger.
-  ModdableCreationRecord cr = {
-    .recordSize = sizeof(cr),
-    .flags = kModdableCreationFlagDebug,
-  };
-  moddable_createMachine(&cr);
-#else
-  moddable_createMachine(NULL);
+    .flags = kModdableCreationFlagDebug,   // nur bei pebble build --debug (xsbug)
 #endif
+    .fxBuildFFI = fxBuildFFI,
+  });
 
   window_destroy(w);
+
+  return 0;
 }
