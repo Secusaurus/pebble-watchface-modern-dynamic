@@ -34,9 +34,9 @@ export function drawTextRotated(render, text, font, color, px, py, angle, outlin
 
         // Text itself
         render.drawText(text, font, color, Math.round(px), Math.round(topY) + dy);
-    }
 
-    render.clip();
+        render.clip();
+    }
 }
 
 
@@ -82,7 +82,7 @@ export function drawTextRotatedCentered(render, text, font, color, centerX, py, 
 
         // Text itself
         render.drawText(text, font, color, Math.round(px), Math.round(topY) + dy);
-    }
 
-    render.clip();
+        render.clip();
+    }
 }

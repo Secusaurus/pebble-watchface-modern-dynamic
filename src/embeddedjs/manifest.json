@@ -8,9 +8,9 @@
 	},
 	"resources": {
 		"*-alpha": [
-			{ "source": "./assets/carterone.ttf", "size": 62, "blocks": ["Basic Latin", "Latin-1 Supplement"] },
-			{ "source": "./assets/carterone.ttf", "size": 18, "blocks": ["Basic Latin", "Latin-1 Supplement"] },
-			{ "source": "./assets/carterone.ttf", "size": 12, "blocks": ["Basic Latin", "Latin-1 Supplement"] }
+			{ "source": "./assets/carterone", "size": 62, "characters": "0123456789:.%°-CFADEFHIMNORSTUW" },
+			{ "source": "./assets/carterone", "size": 18, "characters": "0123456789:.%°-CFADEFHIMNORSTUW" },
+			{ "source": "./assets/carterone", "size": 12, "characters": "0123456789:.%°-CFADEFHIMNORSTUW" }
 		]
 	}
 }
