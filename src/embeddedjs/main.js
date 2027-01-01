@@ -382,6 +382,12 @@ function draw(event)
 
 
 
+		//TODO: Bluetooth lost icon
+
+
+		//TODO: React on overlay
+
+
 		render.end();
 
 		console.log(`Drawing: ${timeStr} bat=${batteryPercent}% steps=${steps} bt=${btConnected} overlay=${overlayActive} weather=${weather.temp}°${weather.unit} code=${weather.code}`);
