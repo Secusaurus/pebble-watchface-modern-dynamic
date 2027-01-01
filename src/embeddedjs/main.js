@@ -4,7 +4,7 @@ import parseRLE from "commodetto/parseRLE";
 import Battery from "embedded:sensor/Battery";
 import Health from "pebble/health";
 import Message from "pebble/message";
-import { drawTextRotated } from "rotatedtext";
+import { drawTextRotatedCentered } from "rotatedtext";
 
 
 
@@ -96,18 +96,11 @@ function getWeatherIcon(weatherStatus)
  */
 function getWeekdayText(weekdayId)
 {
-	switch (weekdayId)
-	{
-		case 0: return "SO";
-		case 1: return "MO";
-		case 2: return "DI";
-		case 3: return "MI";
-		case 4: return "DO";
-		case 5: return "FR";
-		case 6: return "SA";
-		default:
-			return "--"
-	}
+	const lang = ((device.info && device.info.language) || "en").slice(0, 2).toLowerCase();
+    const days = lang === "de"
+        ? ["SO", "MO", "DI", "MI", "DO", "FR", "SA"]
+        : ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+    return days[weekdayId] || "--";
 }
 
 
@@ -140,11 +133,11 @@ const background = new Poco.PebbleDrawCommandImage(IMG_RES_BACKGROUND);
 /** Angle for texts */
 const ANGLE = -0.1476;
 /** Position for the time */
-const TIME_POS = { x: 43.4, y: 164.3 };
+const TIME_POS = { x: 130.0, y: 164.3 };
 /** Position for the weekday */
-const DAY_POS = { x: 68.0, y: 52.4 };
+const DAY_POS = { x: 130.0, y: 52.4 };
 /** Position for the date */
-const DATE_POS = { x: 61.0, y: 78.1 };
+const DATE_POS = { x: 130.0, y: 78.1 };
 /** Position for the weather icon */
 const WEATHER_ICON_POS = { x: 156, y: 17 };
 /** Position for the weather temperature */
@@ -324,34 +317,34 @@ function draw(event)
     } else {
         timeStr = `${String(h).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
     }
-    drawTextRotated(render, timeStr, timeFont, COL_WHITE, TIME_POS.x, TIME_POS.y, ANGLE, COL_BLACK);
+    drawTextRotatedCentered(render, timeStr, FONT_MAIN_TIME, COL_WHITE, TIME_POS.x, TIME_POS.y, ANGLE, COL_BLACK);
 
     // Draw the date
     const dayStr = getWeekdayText(now.getDay());
     const dateStr = `${String(now.getDate()).padStart(2, "0")}.${String(now.getMonth() + 1).padStart(2, "0")}.`;
-    drawTextRotated(render, dayStr, dateFont, COL_WHITE, DAY_POS.x, DAY_POS.y, ANGLE);
-    drawTextRotated(render, dateStr, dateFont, COL_WHITE, DATE_POS.x, DATE_POS.y, ANGLE);
+    drawTextRotatedCentered(render, dayStr, FONT_DATE, COL_WHITE, DAY_POS.x, DAY_POS.y, ANGLE);
+    drawTextRotatedCentered(render, dateStr, FONT_DATE, COL_WHITE, DATE_POS.x, DATE_POS.y, ANGLE);
 
 
     // Draw the weather and the icon
     const icon = getWeatherIcon(weather.code);
     render.drawDCI(icon, WEATHER_ICON_POS.x, WEATHER_ICON_POS.y);
     const tempStr = weather.temp === null ? `--°${weather.unit}` : `${weather.temp}°${weather.unit}`;
-    drawText(tempStr, smallFont, COL_WHITE, WEATHER_TEXT.x, WEATHER_TEXT.y);
+    drawText(tempStr, FONT_SMALL, COL_WHITE, WEATHER_TEXT.x, WEATHER_TEXT.y);
 
     // Draw the steps and the progress bar
-    drawText(String(steps), smallFont, COL_WHITE, STEPS_TEXT.x, STEPS_TEXT.y);
+    drawText(String(steps), FONT_SMALL, COL_WHITE, STEPS_TEXT.x, STEPS_TEXT.y);
     render.frameRoundRect(STEPS_BAR.x | 0, STEPS_BAR.y | 0, STEPS_BAR.w | 0, STEPS_BAR.h | 0, COL_WHITE, 1);
     const stepsFill = Math.min(steps / STEPS_GOAL, 1) * (STEPS_BAR.w - 2);
     if (stepsFill > 0) render.fillRectangle(COL_WHITE, (STEPS_BAR.x + 1) | 0, (STEPS_BAR.y + 1) | 0, stepsFill | 0, (STEPS_BAR.h - 2) | 0);
 
     // Draw the "progress" and number
     const bf = BATTERY_FRAME;
-    render.frameRoundRect(bf.x | 0, bf.y | 0, bf.w | 0, bf.h | 0, COL_WHITE, 1);
-    render.fillRectangle(COL_WHITE, (bf.x + bf.w) | 0, (bf.y + 2) | 0, 2, (bf.h - 4) | 0); // Pluspol
     const batFill = Math.min(batteryPercent / 100, 1) * (bf.w - 2);
     if (batFill > 0) render.fillRectangle(COL_WHITE, (bf.x + 1) | 0, (bf.y + 1) | 0, batFill | 0, (bf.h - 2) | 0);
-    drawText(`${batteryPercent}%`, smallFont, COL_WHITE, BATTERY_TEXT.x, BATTERY_TEXT.y);
+    drawText(`${batteryPercent}%`, FONT_SMALL, COL_WHITE, BATTERY_TEXT.x, BATTERY_TEXT.y);
+
+
 
     render.end();
 
