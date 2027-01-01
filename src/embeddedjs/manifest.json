@@ -8,9 +8,9 @@
 	},
 	"resources": {
 		"*-alpha": [
-			{ "source": "./assets/carterone", "size": 62, "characters": "0123456789:.%°-CFADEFHIMNORSTUW" },
-			{ "source": "./assets/carterone", "size": 18, "characters": "0123456789:.%°-CFADEFHIMNORSTUW" },
-			{ "source": "./assets/carterone", "size": 12, "characters": "0123456789:.%°-CFADEFHIMNORSTUW" }
+			{ "source": "./assets/carterone", "size": 62, "monochrome": true, "characters": "0123456789:" },
+			{ "source": "./assets/carterone", "size": 18, "monochrome": true, "characters": "0123456789.CFADEFHIMNORSTUW" },
+			{ "source": "./assets/carterone", "size": 12, "monochrome": true, "characters": "0123456789%°CF" }
 		]
 	}
 }
