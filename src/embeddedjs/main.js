@@ -332,8 +332,9 @@ function draw(event)
     // Draw the "progress" and number
     const bf = BATTERY_FRAME;
     const batFill = Math.min(batteryPercent / 100, 1) * (bf.w - 2);
-    if (batFill > 0) render.fillRectangle(COL_WHITE, (bf.x + 1) | 0, (bf.y + 1) | 0, batFill | 0, (bf.h - 2) | 0);
-    drawText(`${batteryPercent}%`, FONT_SMALL, COL_WHITE, BATTERY_TEXT.x, BATTERY_TEXT.y);
+	let batColor = (batteryPercent > 20 ? COL_RED : COL_WHITE);
+    if (batFill > 0) render.fillRectangle(batColor, (bf.x + 1) | 0, (bf.y + 1) | 0, batFill | 0, (bf.h - 2) | 0);
+    drawText(`${batteryPercent}%`, FONT_SMALL, batColor, BATTERY_TEXT.x, BATTERY_TEXT.y);
 
 
 
