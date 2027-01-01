@@ -165,8 +165,6 @@ let batteryPercent = 100;
 let steps = 0;
 /** Information, if bluetooth connection is available */
 let btConnected = false;
-/** Information, if watch is muted */
-let muted = false;
 /** Information, if a quick view overlay currently covers the lower screen area */
 let overlayActive = false;
 /** The current weather */
@@ -220,18 +218,12 @@ function readSteps() {
 // Get watch information flags
 /**
  * Reads and returns the current information of the general flags
- * @returns {object} flags in the form of `{ "bt_connected": true, "muted": false, "overlay_active": false }`
+ * @returns {object} flags in the form of `{ "bt_connected": true, "overlay_active": false }`
  */
 function readFlags()
 {
-	let muteInfo = false;
-	try {
-        muteInfo = Natives.speakerMuted() === 1;           // FFI -> src/c/ffi.c (speaker_is_muted)
-    } catch (err) {}
-
 	return {
 		bt_connected: watch.connected.app,
-		muted: muteInfo,
 		overlay_active: render.unobstructed.height < render.height
 	};
 }
@@ -293,7 +285,6 @@ function draw(event)
 	// flags
 	let currentFlags = readFlags();
 	btConnected = currentFlags.bt_connected;
-	muted = currentFlags.muted;
 	overlayActive = currentFlags.overlay_active;
 
 	// weather and battery are updated via callbacks
@@ -348,7 +339,7 @@ function draw(event)
 
     render.end();
 
-    console.log(`Drawing: ${timeStr} bat=${batteryPercent}% steps=${steps} bt=${btConnected} muted=${muted} overlay=${overlayActive} weather=${weather.temp}°${weather.unit} code=${weather.code}`);
+    console.log(`Drawing: ${timeStr} bat=${batteryPercent}% steps=${steps} bt=${btConnected} overlay=${overlayActive} weather=${weather.temp}°${weather.unit} code=${weather.code}`);
 
 	
 }

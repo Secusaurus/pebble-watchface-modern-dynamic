@@ -1,28 +1,20 @@
 #include <pebble.h>
 
-/********************************************
-* Main function for creating the watchface
-********************************************/
-int main(void)
-{
-  // Create window in general
+int main(void) {
   Window *w = window_create();
   window_stack_push(w, true);
 
-  moddable_createMachine(&(ModdableCreationRecord) {
-    // Main size
-    .recordSize = sizeof(ModdableCreationRecord),
-
 #ifdef PBL_DEBUG
-    // In debug mode, note this down
+  // Built with `pebble build --debug`: enable the xsbug JavaScript debugger.
+  ModdableCreationRecord cr =
+  {
+    .recordSize = sizeof(cr),
     .flags = kModdableCreationFlagDebug,
+  };
+  moddable_createMachine(&cr);
+#else
+  moddable_createMachine(NULL);
 #endif
 
-    // Transfer custom Natives.* to javascript
-    .fxBuildFFI = fxBuildFFI,
-  });
-
-  // Cleanup
   window_destroy(w);
-  return 0;
 }
