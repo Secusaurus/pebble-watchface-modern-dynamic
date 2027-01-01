@@ -55,8 +55,6 @@ function getWeatherIcon(weatherStatus)
 	const IMG_RES_WEATHER_RAINY = 4;
 	const IMG_RES_WEATHER_SNOWY = 5;
 	const IMG_RES_WEATHER_SUNNY = 6;
-	const IMG_RES_WEATHER_THUNDERSTORM = 7;
-	const IMG_RES_WEATHER_WINDY = 8;
 
 	let weatherIconId = IMG_RES_WEATHER_PARTLY_CLOUDY;
 
@@ -86,7 +84,7 @@ function getWeatherIcon(weatherStatus)
 			break;
 	}
 
-	return new Poco.PebbleDrawCommandImage(weatherIconId);
+	return new Poco.PebbleBitmap(weatherIconId);
 }
 
 /**
@@ -112,6 +110,10 @@ const COL_BLACK = render.makeColor(0, 0, 0);
 const COL_WHITE = render.makeColor(255, 255, 255);
 /** Red color */
 const COL_RED = render.makeColor(255, 0, 0);
+/** Steps progress green */
+const COL_STEPS_GREEN = render.makeColor(0, 85, 85);
+/** Steps progress red */
+const COL_STEPS_RED = render.makeColor(85, 0, 0);
 
 /** Fonts for the watchface */
 /** Font for the main time */
@@ -119,12 +121,25 @@ const FONT_MAIN_TIME = getFont(62);
 /** Font for the date */
 const FONT_DATE = getFont(18);
 /** Font for small texts */
-const FONT_SMALL = getFont(12);
+const FONT_SMALL = getFont(11); //fonts_get_system_font(FONT_KEY_GOTHIC_14);
 
 /** Resource id for background image */
 const IMG_RES_BACKGROUND = 1;
-/** Drawn background image */
-const background = new Poco.PebbleDrawCommandImage(IMG_RES_BACKGROUND);
+/** Draw command for background image */
+const DRW_BACKGROUND = new Poco.PebbleDrawCommandImage(IMG_RES_BACKGROUND);
+
+/** Resource id for battery image */
+const IMG_RES_BATTERY = 7;
+/** Draw command for battery image */
+const DRW_BATTERY = new Poco.PebbleBitmap(IMG_RES_BATTERY);
+/** Resource id for progress bar image */
+const IMG_RES_PROGRESS = 8;
+/** Draw command for progress bar image */
+const DRW_PROGRESS = new Poco.PebbleBitmap(IMG_RES_PROGRESS);
+/** Resource id for shoe image */
+const IMG_RES_SHOE = 9;
+/** Draw command for shoe image */
+const DRW_SHOE = new Poco.PebbleBitmap(IMG_RES_SHOE);
 
 
 
@@ -142,16 +157,24 @@ const DATE_POS = { x: 130.0, y: 78.1 };
 const WEATHER_ICON_POS = { x: 156, y: 17 };
 /** Position for the weather temperature */
 const WEATHER_TEXT = { x: 148.3, y: 57.0 };
+
+/** Position for the shoe icon */
+const SHOE_ICON_POS = { x: 58, y: 204 };
+/** Position for the battery icon */
+const BATTERY_ICON_POS = { x: 176, y: 192 };
+/** Position for the step progress bar */
+const PROGRESS_ICON_POS = { x: 83, y: 218 };
+
 /** Position for the step count */
-const STEPS_TEXT = { x: 82.5, y: 213.9 };
+const STEPS_TEXT = { x: 83, y: 214 };
 /** Position for the step bar */
-const STEPS_BAR = { x: 84.3, y: 219.7, w: 35.5, h: 3.8 };
+const STEPS_BAR = { x: 85, y: 219, w: 42, h: 5 };
 /** Step count number for filling the bar */
 const STEPS_GOAL = 5000;
 /** Position and size for the battery frame */
-const BATTERY_FRAME = { x: 181.4, y: 193.8, w: 13.5, h: 6.1 };
+const BATTERY_FRAME = { x: 178, y: 194, w: 15.5, h: 8 };
 /** Position for the battery text */
-const BATTERY_TEXT = { x: 170.9, y: 222.8 };
+const BATTERY_TEXT = { x: 171, y: 223 };
 
 
 
@@ -176,6 +199,8 @@ let weather = {
 	/** The degrees-unit */
 	unit: "C"
 };
+
+var dirty = true;
 
 
 
@@ -274,74 +299,101 @@ try
  */
 function draw(event)
 {
-	// Get current values
+	if (!dirty)
+	{
+		if (steps != readSteps()) { dirty = true; }
+	}
 
-	// time
-	const now = event && event.date ? event.date : new Date();
+	if (dirty)
+	{
 
-	// steps (we could receive that via health, but this would trigger an unnecessary redraw)
-	steps = readSteps();
+		// Get current values
 
-	// flags
-	let currentFlags = readFlags();
-	btConnected = currentFlags.bt_connected;
-	overlayActive = currentFlags.overlay_active;
+		// time
+		const now = event && event.date ? event.date : new Date();
 
-	// weather and battery are updated via callbacks
+		// steps (we could receive that via health, but this would trigger an unnecessary redraw)
+		steps = readSteps();
 
+		// flags
+		let currentFlags = readFlags();
+		btConnected = currentFlags.bt_connected;
+		overlayActive = currentFlags.overlay_active;
 
-
-
-	// AND GO!
-	render.begin();
-	// Make sure, rest of the background is black
-    render.fillRectangle(COL_BLACK, 0, 0, render.width, render.height);
-	// Draw background image
-    render.drawDCI(background, 0, 0);
-
-    
-	// Draw time
-    let h = now.getHours();
-    let timeStr;
-    if (watch.hour12) {
-        timeStr = `${((h + 11) % 12) + 1}:${String(now.getMinutes()).padStart(2, "0")}`;
-    } else {
-        timeStr = `${String(h).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-    }
-    drawTextRotatedCentered(render, timeStr, FONT_MAIN_TIME, COL_WHITE, TIME_POS.x, TIME_POS.y, ANGLE, COL_BLACK);
-
-    // Draw the date
-    const dayStr = getWeekdayText(now.getDay());
-    const dateStr = `${String(now.getDate()).padStart(2, "0")}.${String(now.getMonth() + 1).padStart(2, "0")}.`;
-    drawTextRotatedCentered(render, dayStr, FONT_DATE, COL_WHITE, DAY_POS.x, DAY_POS.y, ANGLE);
-    drawTextRotatedCentered(render, dateStr, FONT_DATE, COL_WHITE, DATE_POS.x, DATE_POS.y, ANGLE);
-
-
-    // Draw the weather and the icon
-    const icon = getWeatherIcon(weather.code);
-    render.drawDCI(icon, WEATHER_ICON_POS.x, WEATHER_ICON_POS.y);
-    const tempStr = weather.temp === null ? `--°${weather.unit}` : `${weather.temp}°${weather.unit}`;
-    drawText(tempStr, FONT_SMALL, COL_WHITE, WEATHER_TEXT.x, WEATHER_TEXT.y);
-
-    // Draw the steps and the progress bar
-    drawText(String(steps), FONT_SMALL, COL_WHITE, STEPS_TEXT.x, STEPS_TEXT.y);
-    render.frameRoundRect(STEPS_BAR.x | 0, STEPS_BAR.y | 0, STEPS_BAR.w | 0, STEPS_BAR.h | 0, COL_WHITE, 1);
-    const stepsFill = Math.min(steps / STEPS_GOAL, 1) * (STEPS_BAR.w - 2);
-    if (stepsFill > 0) render.fillRectangle(COL_WHITE, (STEPS_BAR.x + 1) | 0, (STEPS_BAR.y + 1) | 0, stepsFill | 0, (STEPS_BAR.h - 2) | 0);
-
-    // Draw the "progress" and number
-    const bf = BATTERY_FRAME;
-    const batFill = Math.min(batteryPercent / 100, 1) * (bf.w - 2);
-	let batColor = (batteryPercent > 20 ? COL_RED : COL_WHITE);
-    if (batFill > 0) render.fillRectangle(batColor, (bf.x + 1) | 0, (bf.y + 1) | 0, batFill | 0, (bf.h - 2) | 0);
-    drawText(`${batteryPercent}%`, FONT_SMALL, batColor, BATTERY_TEXT.x, BATTERY_TEXT.y);
+		// weather and battery are updated via callbacks
 
 
 
-    render.end();
 
-    console.log(`Drawing: ${timeStr} bat=${batteryPercent}% steps=${steps} bt=${btConnected} overlay=${overlayActive} weather=${weather.temp}°${weather.unit} code=${weather.code}`);
+		// AND GO!
+		render.begin();
 
+		// Make sure, rest of the background is black
+		render.fillRectangle(COL_BLACK, 0, 0, render.width, render.height);
+
+		// Draw background image
+		render.drawDCI(DRW_BACKGROUND, 0, 0);
+
+		// Draw additional images
+		render.drawBitmap(DRW_SHOE, SHOE_ICON_POS.x, SHOE_ICON_POS.y);
+		render.drawBitmap(DRW_PROGRESS, PROGRESS_ICON_POS.x, PROGRESS_ICON_POS.y);
+		render.drawBitmap(DRW_BATTERY, BATTERY_ICON_POS.x, BATTERY_ICON_POS.y);
+
+		
+		// Draw time
+		let h = now.getHours();
+		let timeStr;
+		if (watch.hour12) {
+			timeStr = `${((h + 11) % 12) + 1}:${String(now.getMinutes()).padStart(2, "0")}`;
+		} else {
+			timeStr = `${String(h).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+		}
+		render.drawText(timeStr, FONT_MAIN_TIME, COL_WHITE, 40, 80);
+		//drawTextRotatedCentered(render, timeStr, getFont(62), COL_WHITE, TIME_POS.x, TIME_POS.y, ANGLE, COL_BLACK);
+
+		// Draw the date
+		const dayStr = getWeekdayText(now.getDay());
+		const dateStr = `${String(now.getDate()).padStart(2, "0")}.${String(now.getMonth() + 1).padStart(2, "0")}.`;
+		render.drawText(dayStr, FONT_DATE, COL_WHITE, 65, 33);
+		render.drawText(dateStr, FONT_DATE, COL_BLACK, 58.5, 56.5);
+		//drawTextRotatedCentered(render, dayStr, FONT_DATE, COL_WHITE, DAY_POS.x, DAY_POS.y, ANGLE);
+		//drawTextRotatedCentered(render, dateStr, FONT_DATE, COL_BLACK, DATE_POS.x, DATE_POS.y, ANGLE);
+		
+		// Draw the weather and the icon
+		const icon = getWeatherIcon(weather.code);
+		render.drawBitmap(icon, WEATHER_ICON_POS.x, WEATHER_ICON_POS.y);
+		const tempStr = weather.temp === null ? `--°${weather.unit}` : `${weather.temp}°${weather.unit}`;
+		drawText(tempStr, FONT_SMALL, COL_WHITE, WEATHER_TEXT.x, WEATHER_TEXT.y);
+
+
+		// Draw the steps and the progress bar
+		drawText(String(steps), FONT_SMALL, COL_WHITE, STEPS_TEXT.x, STEPS_TEXT.y);
+		render.frameRoundRect(STEPS_BAR.x | 0, STEPS_BAR.y | 0, STEPS_BAR.w | 0, STEPS_BAR.h | 0, COL_WHITE, 1);
+		const stepsFill = Math.max(Math.min(steps / STEPS_GOAL, 1) * (STEPS_BAR.w - 2), 1);
+		let stepsFillColor = COL_BLACK;
+		if (Math.min(steps / STEPS_GOAL, 1) < .1) { stepsFillColor = COL_STEPS_RED; }
+		if (Math.min(steps / STEPS_GOAL, 1) > .99) { stepsFillColor = COL_STEPS_GREEN; }
+		if (stepsFill > 0) render.fillRectangle(stepsFillColor, (STEPS_BAR.x + 1) | 0, (STEPS_BAR.y + 1) | 0, stepsFill | 0, (STEPS_BAR.h - 2) | 0);
+
+		// Draw the "progress" and number
+		const bf = BATTERY_FRAME;
+		const batFill = Math.min(batteryPercent / 100, 1) * (bf.w - 2);
+		let batColor = (batteryPercent < 20 ? COL_RED : COL_WHITE);
+		if (batFill > 0) render.fillRectangle(batColor, (bf.x + 1) | 0, (bf.y + 1) | 0, batFill | 0, (bf.h - 2) | 0);
+		drawText(`${batteryPercent}%`, FONT_SMALL, batColor, BATTERY_TEXT.x, BATTERY_TEXT.y);
+
+
+
+		render.end();
+
+		console.log(`Drawing: ${timeStr} bat=${batteryPercent}% steps=${steps} bt=${btConnected} overlay=${overlayActive} weather=${weather.temp}°${weather.unit} code=${weather.code}`);
+
+
+		dirty = false;
+	} else
+	{
+		console.log("No redraw needed");
+	}
 	
 }
 
@@ -349,15 +401,15 @@ function draw(event)
 // ------- Event listeners ------- //
 
 // clock-based
-watch.addEventListener("minutechange", draw);
-watch.addEventListener("hourchange", draw);
-watch.addEventListener("daychange", draw);
+watch.addEventListener("minutechange", () => { dirty = true; draw(); });
+//watch.addEventListener("hourchange", draw);
+//watch.addEventListener("daychange", draw);
 
 // Bluetooth status
-watch.addEventListener("connected", draw);
+watch.addEventListener("connected", () => { dirty = true; draw(); });
 // System overlay inserted/removed
-watch.addEventListener("resize", draw);
+watch.addEventListener("resize",  () => { dirty = true; draw(); });
 
 // update from health is not used, but could be:
-//watch.addEventListener("health", () => { steps = readSteps(); draw(); });
+//watch.addEventListener("health", () => { steps = readSteps(); dirty = true; draw(); });
 
