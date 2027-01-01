@@ -156,7 +156,7 @@ const DATE_POS = { x: 82.0, y: 78.1 };
 /** Position for the weather icon */
 const WEATHER_ICON_POS = { x: 156, y: 17 };
 /** Position for the weather temperature */
-const WEATHER_TEXT = { x: 148.3, y: 57.0 };
+const WEATHER_TEXT = { x: 165, y: 57.0 };
 
 /** Position for the shoe icon */
 const SHOE_ICON_POS = { x: 58, y: 204 };
@@ -360,7 +360,8 @@ function draw(event)
 		const icon = getWeatherIcon(weather.code);
 		render.drawBitmap(icon, WEATHER_ICON_POS.x, WEATHER_ICON_POS.y);
 		const tempStr = weather.temp === null ? `--°${weather.unit}` : `${weather.temp}°${weather.unit}`;
-		drawText(tempStr, FONT_SMALL, COL_WHITE, WEATHER_TEXT.x, WEATHER_TEXT.y);
+		drawTextRotatedCentered(render, tempStr, FONT_SMALL, COL_WHITE, WEATHER_TEXT.x, WEATHER_TEXT.y, ANGLE);
+		//drawText(tempStr, FONT_SMALL, COL_WHITE, WEATHER_TEXT.x, WEATHER_TEXT.y);
 
 
 		// Draw the steps and the progress bar
