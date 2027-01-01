@@ -148,11 +148,11 @@ const DRW_SHOE = new Poco.PebbleBitmap(IMG_RES_SHOE);
 /** Angle for texts */
 const ANGLE = -0.1476;
 /** Position for the time */
-const TIME_POS = { x: 130.0, y: 164.3 };
+const TIME_POS = { x: 130.0, y: 160.0 };
 /** Position for the weekday */
-const DAY_POS = { x: 130.0, y: 52.4 };
+const DAY_POS = { x: 82.0, y: 52.4 };
 /** Position for the date */
-const DATE_POS = { x: 130.0, y: 78.1 };
+const DATE_POS = { x: 82.0, y: 78.1 };
 /** Position for the weather icon */
 const WEATHER_ICON_POS = { x: 156, y: 17 };
 /** Position for the weather temperature */
@@ -348,16 +348,13 @@ function draw(event)
 		} else {
 			timeStr = `${String(h).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 		}
-		render.drawText(timeStr, FONT_MAIN_TIME, COL_WHITE, 40, 80);
-		//drawTextRotatedCentered(render, timeStr, getFont(62), COL_WHITE, TIME_POS.x, TIME_POS.y, ANGLE, COL_BLACK);
+		drawTextRotatedCentered(render, timeStr, getFont(62), COL_WHITE, TIME_POS.x, TIME_POS.y, ANGLE, COL_BLACK);
 
 		// Draw the date
 		const dayStr = getWeekdayText(now.getDay());
 		const dateStr = `${String(now.getDate()).padStart(2, "0")}.${String(now.getMonth() + 1).padStart(2, "0")}.`;
-		render.drawText(dayStr, FONT_DATE, COL_WHITE, 65, 33);
-		render.drawText(dateStr, FONT_DATE, COL_BLACK, 58.5, 56.5);
-		//drawTextRotatedCentered(render, dayStr, FONT_DATE, COL_WHITE, DAY_POS.x, DAY_POS.y, ANGLE);
-		//drawTextRotatedCentered(render, dateStr, FONT_DATE, COL_BLACK, DATE_POS.x, DATE_POS.y, ANGLE);
+		drawTextRotatedCentered(render, dayStr, FONT_DATE, COL_WHITE, DAY_POS.x, DAY_POS.y, ANGLE);
+		drawTextRotatedCentered(render, dateStr, FONT_DATE, COL_BLACK, DATE_POS.x, DATE_POS.y, ANGLE);
 		
 		// Draw the weather and the icon
 		const icon = getWeatherIcon(weather.code);

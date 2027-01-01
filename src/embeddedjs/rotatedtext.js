@@ -14,28 +14,16 @@
  */
 export function drawTextRotated(render, text, font, color, px, py, angle, outlineColor)
 {
-    // math basics for rotation parameters
-    const w = Math.ceil(render.getTextWidth(text, font));
     const tan = Math.tan(angle);
-    const slice = 2;
     const topY = py - font.ascent;
-
-    // Draw letter by letter
-    for (let sx = 0; sx < w; sx += slice)
+    let x = px;
+    for (const ch of text)
     {
-        render.clip(px + sx, 0, slice, render.height);
-        const dy = Math.round(sx * tan);
-
-        // Outline
+        const dy = Math.round((x - px) * tan);
         if (outlineColor !== undefined)
-        {
-            render.drawText(text, font, outlineColor, Math.round(px) + 1, Math.round(topY) + dy + 1);
-        }
-
-        // Text itself
-        render.drawText(text, font, color, Math.round(px), Math.round(topY) + dy);
-
-        render.clip();
+            render.drawText(ch, font, outlineColor, Math.round(x) + 1, Math.round(topY) + dy + 1);
+        render.drawText(ch, font, color, Math.round(x), Math.round(topY) + dy);
+        x += render.getTextWidth(ch, font);
     }
 }
 
@@ -57,32 +45,11 @@ export function drawTextRotated(render, text, font, color, px, py, angle, outlin
  */
 export function drawTextRotatedCentered(render, text, font, color, centerX, py, angle, outlineColor)
 {
-    // Get the box for this text to perform the offset functions
     const w = render.getTextWidth(text, font);
     const h = font.height;
-
-    // math transformation
     const bboxW = w * Math.cos(angle) - h * Math.sin(angle);
-    const px = centerX - bboxW / 2;
-    const topY = py - font.ascent;
-    const tan = Math.tan(angle);
-    const slice = 2;
-
-    // Draw letter by letter
-    for (let sx = 0; sx < w; sx += slice)
-    {
-        render.clip(px + sx, 0, slice, render.height);
-        const dy = Math.round(sx * tan);
-
-        // Outline
-        if (outlineColor !== undefined)
-        {
-            render.drawText(text, font, outlineColor, Math.round(px) + 1, Math.round(topY) + dy + 1);
-        }
-
-        // Text itself
-        render.drawText(text, font, color, Math.round(px), Math.round(topY) + dy);
-
-        render.clip();
-    }
+    drawTextRotated(render, text, font, color, centerX - bboxW / 2, py, angle, outlineColor);
 }
+
+
+
