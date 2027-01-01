@@ -23,18 +23,12 @@
     "messageKeys": [
       "WEATHER_TEMP",
       "WEATHER_CODE",
-      "WEATHER_CMD"
+      "WEATHER_UNIT"
     ],
      "usesPermissions": [
       {
-        "name": "Internet",
-        "parameters": { "domains": ["api.open-meteo.com"] },
-        "reason": "Collect weather data from Open-Meteo",
-        "required": true
-      },
-      {
         "name": "Location",
-        "reason": "Get Weather for current location",
+        "reason": "Get Weather for current location (from weather plugin)",
         "required": true
       }
     ],
