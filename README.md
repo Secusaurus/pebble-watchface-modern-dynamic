@@ -1,32 +1,41 @@
-# wf-modern-dynamic
 
-A Pebble Alloy project — embedded JavaScript on the watch, powered by Moddable
-XS, alongside C.
+# Tilt! A watchface for Pebble Round 2
+
+Tilt! is a watchface for the **Pebble Round 2 (gabbro, 260×260 round color display)** built with
+**Alloy (Moddable SDK)**. Big slanted time, date, live weather, step progress and battery, 
+everything at a confident −8.45°.
+
+## Features
+
+- **Slanted large time**
+- **Weekday + date**, localized (German 2-letter / English 3-letter, follows the watch language)
+- **Live weather** via the system plugin `weather/location` (no own API key, no Internet permission —
+  uses the weather provider, locations and units the user configured in the Pebble app)
+- **Step count** with progress bar (Pebble Health)
+- **Battery** percentage + fill bar
+- **Bluetooth connection** status flag
+- Battery-friendly
+
+## Requirements
+
+- Pebble Round 2 (gabbro) — the layout is designed for 260×260 round only
+- Pebble mobile app ≥ 2.0 (plugin system enabled) for weather
+- Permissions: `Location` (weather), `health` capability (steps)
 
 ## Building & running
 
 ```sh
 pebble build                          # build for all targetPlatforms
-pebble install --emulator emery       # install on the emery emulator
+pebble install --emulator gabbro       # install on the gabbro emulator
 pebble install --phone <ip>           # install to a paired phone
 ```
 
-## Target platforms
+## External resources
 
-Alloy targets the modern Pebble hardware: **emery** (Pebble Time 2) and
-**gabbro** (Pebble Round 2). Other platforms are currently not supported.
+- Font is Carter One, via Google Fonts
+- Small icons from Google Icon Library
+- Scripts in tools are copied from official Pebble repos
 
-## Project layout
+## AI notice
 
-```
-src/c/mdbl.c                   C glue around the Moddable runtime
-src/embeddedjs/main.js         JavaScript that runs on the watch
-src/embeddedjs/manifest.json   Moddable manifest
-src/pkjs/index.js              PebbleKit JS (phone-side) code
-package.json                   Project metadata (UUID, platforms, resources)
-wscript                        Build rules — usually no need to edit
-```
-
-## Documentation
-
-Full SDK docs and tutorials: <https://developer.repebble.com>
+The watchface was crafted by hand. AI was used for getting the principles, not code.
